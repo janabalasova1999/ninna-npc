@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "AjyB7TBL0RpsyT43A5KFh"
+uri = "file://artifacts/ninna-pitch-video/public/images/engine-nodes.png"
+type = "image"
+title = "neon data nodes"
