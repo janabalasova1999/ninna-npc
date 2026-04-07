@@ -1,0 +1,31 @@
+kind = "video"
+previewPath = "/ninna-pitch-video/"
+title = "Ninna Pitch Video"
+version = "1.0.0"
+id = "artifacts/ninna-pitch-video"
+router = "path"
+
+[[integratedSkills]]
+name = "video-js"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/ninna-pitch-video/" ]
+localPort = 23303
+
+[services.development]
+run = "pnpm --filter @workspace/ninna-pitch-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ninna-pitch-video", "run", "build" ]
+publicDir = "artifacts/ninna-pitch-video/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23303"
+BASE_PATH = "/ninna-pitch-video/"
