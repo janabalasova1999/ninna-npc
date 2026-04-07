@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import ninnaAvatar from "@assets/IMG_6565_1775591288512.png";
 
 export function Scene2() {
   const [phase, setPhase] = useState(0);
@@ -8,67 +9,62 @@ export function Scene2() {
     const timers = [
       setTimeout(() => setPhase(1), 200),
       setTimeout(() => setPhase(2), 1000),
-      setTimeout(() => setPhase(3), 1600),
-      setTimeout(() => setPhase(4), 3200),
+      setTimeout(() => setPhase(3), 3500),
     ];
     return () => timers.forEach(t => clearTimeout(t));
   }, []);
 
   return (
     <motion.div 
-      className="absolute inset-0 flex items-center justify-center z-10 overflow-hidden"
-      initial={{ opacity: 0, scale: 0.9 }}
+      className="absolute inset-0 flex items-center justify-center z-10 overflow-hidden clip-circle"
+      initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, x: '-10vw' }}
-      transition={{ duration: 0.8, ease: [0.25, 1, 0.5, 1] }}
+      exit={{ opacity: 0, scale: 1.2, filter: 'blur(10px)' }}
+      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
     >
-      {/* UI Mockup elements showing "generic" chat */}
-      <motion.div 
-        className="absolute left-[15%] top-[20%] w-[25vw] bg-[var(--color-bg-muted)] border border-white/5 rounded-2xl p-6 shadow-2xl"
-        initial={{ y: 50, opacity: 0, rotate: -5 }}
-        animate={{ 
-          y: phase >= 1 ? 0 : 50, 
-          opacity: phase >= 4 ? 0 : phase >= 1 ? 1 : 0,
-          rotate: phase >= 1 ? -2 : -5
-        }}
-        transition={{ type: 'spring', stiffness: 100, damping: 20 }}
+      {/* Hero Avatar exploding in */}
+      <motion.div
+        className="absolute w-[60vw] h-[60vw] flex items-center justify-center z-10"
+        initial={{ scale: 0, opacity: 0, rotate: -20 }}
+        animate={{ scale: phase >= 1 ? 1 : 0, opacity: phase >= 1 ? 1 : 0, rotate: phase >= 1 ? 0 : -20 }}
+        transition={{ type: 'spring', stiffness: 100, damping: 15, delay: 0.2 }}
       >
-        <div className="flex items-center gap-4 mb-6">
-          <div className="w-12 h-12 rounded-full bg-[var(--color-text-muted)] opacity-20" />
-          <div className="h-4 w-32 bg-[var(--color-text-muted)] opacity-20 rounded" />
-        </div>
-        <div className="space-y-4">
-          <div className="h-16 w-full bg-[var(--color-text-muted)] opacity-10 rounded-xl rounded-tl-sm" />
-          <div className="h-12 w-3/4 ml-auto bg-[var(--color-secondary)] opacity-10 rounded-xl rounded-tr-sm" />
-        </div>
+        {/* Glow behind Ninna */}
+        <motion.div 
+          className="absolute w-[40vw] h-[40vw] rounded-full bg-[var(--color-primary)] blur-[80px] opacity-60 mix-blend-screen"
+          animate={{ scale: [1, 1.2, 1], opacity: [0.6, 0.8, 0.6] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+        />
+        
+        <motion.img 
+          src={ninnaAvatar} 
+          alt="Ninna" 
+          className="w-full h-full object-cover object-left rounded-[3vw] glow-pink border border-[var(--color-primary)]/30"
+          style={{ clipPath: 'inset(0 50% 0 0 round 3vw 0 0 3vw)' }} // Only show left avatar roughly
+          animate={{ y: [0, -15, 0] }}
+          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+        />
       </motion.div>
 
-      <div className="w-[50%] ml-auto pr-[10%] relative z-20">
+      {/* Dramatic Text */}
+      <div className="absolute right-[10%] bottom-[20%] z-20 flex flex-col items-end text-right">
         <motion.h2 
-          className="text-[4.5vw] font-[var(--font-display)] font-bold text-white leading-tight mb-6"
+          className="text-[4vw] font-display font-bold text-white leading-tight"
           initial={{ x: 50, opacity: 0 }}
-          animate={{ x: phase >= 2 ? 0 : 50, opacity: phase >= 4 ? 0 : phase >= 2 ? 1 : 0 }}
-          transition={{ duration: 0.8, ease: "circOut" }}
+          animate={{ x: phase >= 2 ? 0 : 50, opacity: phase >= 3 ? 0 : phase >= 2 ? 1 : 0 }}
+          transition={{ duration: 0.8, type: 'spring', stiffness: 150, damping: 20 }}
         >
-          Current assistants feel <span className="text-[var(--color-text-muted)] italic">transactional.</span>
+          She looks like you.
         </motion.h2>
-
-        <motion.div className="space-y-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: phase >= 4 ? 0 : 1 }}
+        
+        <motion.h2 
+          className="text-[6vw] font-display font-black text-[var(--color-primary)] leading-tight glow-pink uppercase tracking-tight"
+          initial={{ x: 50, opacity: 0, scale: 0.9 }}
+          animate={{ x: phase >= 2 ? 0 : 50, opacity: phase >= 3 ? 0 : phase >= 2 ? 1 : 0, scale: phase >= 2 ? 1 : 0.9 }}
+          transition={{ duration: 0.8, delay: 0.2, type: 'spring', stiffness: 200, damping: 15 }}
         >
-          {['Cold.', 'Generic.', 'They don\'t remember your name.'].map((text, i) => (
-            <motion.p 
-              key={i}
-              className="text-[2vw] text-[var(--color-text-secondary)] font-medium"
-              initial={{ x: 30, opacity: 0 }}
-              animate={phase >= 3 ? { x: 0, opacity: 1 } : { x: 30, opacity: 0 }}
-              transition={{ duration: 0.5, delay: phase >= 3 ? i * 0.2 : 0 }}
-            >
-              {text}
-            </motion.p>
-          ))}
-        </motion.div>
+          She IS you.
+        </motion.h2>
       </div>
     </motion.div>
   );

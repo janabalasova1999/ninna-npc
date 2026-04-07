@@ -6,93 +6,83 @@ export function Scene4() {
 
   useEffect(() => {
     const timers = [
-      setTimeout(() => setPhase(1), 200),
-      setTimeout(() => setPhase(2), 800),
-      setTimeout(() => setPhase(3), 1600),
-      setTimeout(() => setPhase(4), 2200),
-      setTimeout(() => setPhase(5), 4200),
+      setTimeout(() => setPhase(1), 300),
+      setTimeout(() => setPhase(2), 1000),
+      setTimeout(() => setPhase(3), 1800),
+      setTimeout(() => setPhase(4), 2800),
     ];
     return () => timers.forEach(t => clearTimeout(t));
   }, []);
 
-  const stats = [
-    { label: 'Current Mood', value: 'Playful', color: 'var(--color-accent)' },
-    { label: 'Energy Level', value: '87%', color: 'var(--color-success)' },
-    { label: 'Relationship', value: 'Level 4', color: 'var(--color-warning)' },
-  ];
-
   return (
     <motion.div 
-      className="absolute inset-0 flex items-center justify-center z-10 overflow-hidden"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, filter: 'blur(10px)' }}
-      transition={{ duration: 0.8 }}
+      className="absolute inset-0 flex flex-col items-center justify-center z-10 overflow-hidden"
+      initial={{ opacity: 0, y: '20vh' }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 1.2, filter: 'blur(10px)' }}
+      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
     >
-      <div className="w-full flex flex-col items-center">
-        
+      {/* Background Image / Tech Grid */}
+      <motion.img 
+        src={`${import.meta.env.BASE_URL}images/engine-nodes.png`}
+        className="absolute inset-0 w-full h-full object-cover opacity-50 mix-blend-screen"
+        initial={{ scale: 1.2, opacity: 0 }}
+        animate={{ scale: 1, opacity: 0.5 }}
+        transition={{ duration: 3, ease: "easeOut" }}
+      />
+
+      <div className="relative z-20 w-full px-[10%] flex flex-col items-start text-left">
         <motion.h2 
-          className="text-[4vw] font-[var(--font-display)] font-bold text-white text-center mb-16"
-          initial={{ y: -30, opacity: 0 }}
-          animate={{ y: phase >= 1 ? 0 : -30, opacity: phase >= 5 ? 0 : phase >= 1 ? 1 : 0 }}
+          className="text-[2.5vw] font-body text-[var(--color-secondary)] font-semibold tracking-widest uppercase mb-4"
+          initial={{ x: -30, opacity: 0 }}
+          animate={{ x: phase >= 1 ? 0 : -30, opacity: phase >= 4 ? 0 : phase >= 1 ? 1 : 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+        >
+          The Engine
+        </motion.h2>
+        
+        <motion.h1 
+          className="text-[5vw] font-display font-bold text-white leading-tight mb-12"
+          initial={{ x: -30, opacity: 0 }}
+          animate={{ x: phase >= 2 ? 0 : -30, opacity: phase >= 4 ? 0 : phase >= 2 ? 1 : 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
         >
-          Powered by a living <span className="text-[var(--color-success)]">state engine</span>.
-        </motion.h2>
+          Built on a real<br/>
+          <span className="text-[var(--color-primary)] glow-pink">NPC Engine.</span>
+        </motion.h1>
 
-        <div className="flex justify-center gap-12 w-full px-12">
-          {stats.map((stat, i) => (
-            <motion.div 
-              key={stat.label}
-              className="w-[20vw] bg-[var(--color-bg-muted)] border border-white/10 rounded-2xl p-8 relative overflow-hidden"
-              initial={{ y: 50, opacity: 0, scale: 0.9 }}
-              animate={phase >= 2 ? { 
-                y: phase >= 5 ? -50 : 0, 
-                opacity: phase >= 5 ? 0 : 1, 
-                scale: 1 
-              } : { y: 50, opacity: 0, scale: 0.9 }}
-              transition={{ type: 'spring', stiffness: 200, damping: 20, delay: phase >= 2 ? i * 0.15 : 0 }}
+        {/* Data Vis / Stats */}
+        <div className="flex gap-12 w-full mt-8">
+          <motion.div 
+            className="flex flex-col border-l-2 border-[var(--color-secondary)] pl-6"
+            initial={{ y: 30, opacity: 0 }}
+            animate={{ y: phase >= 3 ? 0 : 30, opacity: phase >= 4 ? 0 : phase >= 3 ? 1 : 0 }}
+            transition={{ duration: 0.5, delay: 0 }}
+          >
+            <span className="text-[1.5vw] text-white/60 font-body uppercase tracking-wider mb-2">Relationship</span>
+            <motion.span className="text-[4vw] font-display font-bold text-white glow-blue"
+              animate={{ color: ['#fff', 'var(--color-secondary)', '#fff'] }}
+              transition={{ duration: 2, repeat: Infinity }}
             >
-              {/* Inner glow */}
-              <div 
-                className="absolute top-0 right-0 w-32 h-32 blur-3xl opacity-20 rounded-full"
-                style={{ backgroundColor: stat.color }}
-              />
-              
-              <div className="text-[1.2vw] text-[var(--color-text-secondary)] font-medium mb-4 uppercase tracking-wider">
-                {stat.label}
-              </div>
-              <div className="text-[3.5vw] font-[var(--font-display)] font-bold text-white">
-                {stat.value}
-              </div>
-              
-              {/* Animated progress bar mock */}
-              <motion.div 
-                className="h-2 w-full bg-white/10 rounded-full mt-6 overflow-hidden"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-              >
-                <motion.div 
-                  className="h-full rounded-full"
-                  style={{ backgroundColor: stat.color }}
-                  initial={{ width: '0%' }}
-                  animate={phase >= 3 ? { width: i === 0 ? '70%' : i === 1 ? '87%' : '60%' } : { width: '0%' }}
-                  transition={{ duration: 1.5, ease: "easeOut", delay: phase >= 3 ? i * 0.2 : 0 }}
-                />
-              </motion.div>
-            </motion.div>
-          ))}
+              LVL 8
+            </motion.span>
+          </motion.div>
+          
+          <motion.div 
+            className="flex flex-col border-l-2 border-[var(--color-primary)] pl-6"
+            initial={{ y: 30, opacity: 0 }}
+            animate={{ y: phase >= 3 ? 0 : 30, opacity: phase >= 4 ? 0 : phase >= 3 ? 1 : 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            <span className="text-[1.5vw] text-white/60 font-body uppercase tracking-wider mb-2">Mood</span>
+            <motion.span className="text-[4vw] font-display font-bold text-[var(--color-primary)] glow-pink"
+              animate={{ opacity: [0.8, 1, 0.8] }}
+              transition={{ duration: 3, repeat: Infinity }}
+            >
+              Curious
+            </motion.span>
+          </motion.div>
         </div>
-
-        <motion.p
-          className="text-[2vw] text-[var(--color-text-muted)] font-[var(--font-body)] text-center mt-16 max-w-[60%]"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: phase >= 5 ? 0 : phase >= 4 ? 1 : 0, y: phase >= 4 ? 0 : 20 }}
-          transition={{ duration: 0.8 }}
-        >
-          Every conversation shapes her. A dynamic AI persona that gets closer the more you connect.
-        </motion.p>
-
       </div>
     </motion.div>
   );

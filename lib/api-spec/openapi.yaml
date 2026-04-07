@@ -1,22 +1,24 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Ninna NPC API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: npc
+    description: NPC state and personality
+  - name: chat
+    description: Chat with Ninna
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +26,84 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /npc/state:
+    get:
+      operationId: getNpcState
+      tags: [npc]
+      summary: Get Ninna's current state
+      responses:
+        "200":
+          description: NPC state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NpcState"
+
+  /npc/memories:
+    get:
+      operationId: getNpcMemories
+      tags: [npc]
+      summary: Get Ninna's memories about the user
+      responses:
+        "200":
+          description: List of memories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Memory"
+
+  /chat/messages:
+    get:
+      operationId: getChatMessages
+      tags: [chat]
+      summary: Get chat history
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a message to Ninna and get her response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageBody"
+      responses:
+        "200":
+          description: Ninna's reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatReply"
+    delete:
+      operationId: clearChatHistory
+      tags: [chat]
+      summary: Clear all chat messages
+      responses:
+        "200":
+          description: Cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +114,93 @@ components:
       required:
         - status
 
+    NpcState:
+      type: object
+      properties:
+        mood:
+          type: string
+          enum: [happy, playful, sad, thoughtful, excited, curious]
+        energyLevel:
+          type: integer
+          minimum: 0
+          maximum: 100
+        relationshipScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        moodDescription:
+          type: string
+        lastUpdated:
+          type: string
+          format: date-time
+      required:
+        - mood
+        - energyLevel
+        - relationshipScore
+        - moodDescription
+        - lastUpdated
+
+    Memory:
+      type: object
+      properties:
+        id:
+          type: integer
+        content:
+          type: string
+        importance:
+          type: integer
+          minimum: 1
+          maximum: 10
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - content
+        - importance
+        - createdAt
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        role:
+          type: string
+          enum: [user, npc]
+        content:
+          type: string
+        mood:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - role
+        - content
+        - mood
+        - createdAt
+
+    SendMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+          minLength: 1
+      required:
+        - content
+
+    ChatReply:
+      type: object
+      properties:
+        userMessage:
+          $ref: "#/components/schemas/ChatMessage"
+        npcMessage:
+          $ref: "#/components/schemas/ChatMessage"
+        npcState:
+          $ref: "#/components/schemas/NpcState"
+      required:
+        - userMessage
+        - npcMessage
+        - npcState
