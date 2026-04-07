@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link } from "wouter";
 import { useGetNpcState, useSendChatMessage, useClearChatHistory, getGetNpcStateQueryKey } from "@workspace/api-client-react";
-import ninnaPng from "@assets/IMG_6565_1775591288512.png";
+import NinnaAvatar from "@/components/NinnaAvatar";
 import { Button } from "@/components/ui/button";
 import { Heart, Zap, Sparkles, BookOpen, RefreshCw } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
@@ -24,11 +24,15 @@ export default function Home() {
   
   const [bubbleMessage, setBubbleMessage] = useState<string | null>(null);
   const [bubbleVisible, setBubbleVisible] = useState(false);
+  const [isReacting, setIsReacting] = useState(false);
   const bubbleTimeoutRef = useRef<NodeJS.Timeout>();
 
   const handleAction = (content: string) => {
     if (bubbleTimeoutRef.current) clearTimeout(bubbleTimeoutRef.current);
     setBubbleVisible(false);
+
+    setIsReacting(true);
+    setTimeout(() => setIsReacting(false), 700);
 
     sendChat.mutate(
       { data: { content } },
@@ -154,10 +158,9 @@ export default function Home() {
 
           {/* Avatar */}
           <div className={`relative w-full h-full animate-float transition-all duration-1000 ${moodGlowClass}`}>
-            <img 
-              src={ninnaPng} 
-              alt="Ninna NPC" 
-              className="w-full h-full object-contain animate-breathe"
+            <NinnaAvatar
+              mood={(npcState?.mood as "happy" | "playful" | "sad" | "thoughtful" | "excited" | "curious") ?? "happy"}
+              isReacting={isReacting}
             />
           </div>
         </div>
