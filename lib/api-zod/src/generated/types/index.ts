@@ -3,15 +3,28 @@
  * Do not edit manually.
  * Api
  * Ninna NPC API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
+export * from "./brainstormRequest";
+export * from "./brainstormResponse";
+export * from "./brainstormResponseIdeasItem";
 export * from "./chatMessage";
 export * from "./chatMessageRole";
 export * from "./chatReply";
+export * from "./externalEvent";
+export * from "./externalEventPayload";
 export * from "./getChatMessagesParams";
+export * from "./getExternalEventsParams";
+export * from "./getNpcIdeasParams";
+export * from "./getNpcIdeasUnseen";
 export * from "./healthStatus";
+export * from "./idea";
+export * from "./ideaCategory";
 export * from "./memory";
 export * from "./npcState";
 export * from "./npcStateMood";
+export * from "./pendingCount";
 export * from "./sendMessageBody";
+export * from "./webhookPayload";
+export * from "./webhookPayloadPayload";

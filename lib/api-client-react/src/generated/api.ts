@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Ninna NPC API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
@@ -17,13 +17,21 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  BrainstormRequest,
+  BrainstormResponse,
   ChatMessage,
   ChatReply,
+  ExternalEvent,
   GetChatMessagesParams,
+  GetExternalEventsParams,
+  GetNpcIdeasParams,
   HealthStatus,
+  Idea,
   Memory,
   NpcState,
+  PendingCount,
   SendMessageBody,
+  WebhookPayload,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -250,6 +258,612 @@ export function useGetNpcMemories<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetNpcMemoriesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get Ninna's proactive ideas and thoughts
+ */
+export const getGetNpcIdeasUrl = (params?: GetNpcIdeasParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/npc/ideas?${stringifiedParams}`
+    : `/api/npc/ideas`;
+};
+
+export const getNpcIdeas = async (
+  params?: GetNpcIdeasParams,
+  options?: RequestInit,
+): Promise<Idea[]> => {
+  return customFetch<Idea[]>(getGetNpcIdeasUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetNpcIdeasQueryKey = (params?: GetNpcIdeasParams) => {
+  return [`/api/npc/ideas`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetNpcIdeasQueryOptions = <
+  TData = Awaited<ReturnType<typeof getNpcIdeas>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetNpcIdeasParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getNpcIdeas>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetNpcIdeasQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getNpcIdeas>>> = ({
+    signal,
+  }) => getNpcIdeas(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getNpcIdeas>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetNpcIdeasQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getNpcIdeas>>
+>;
+export type GetNpcIdeasQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get Ninna's proactive ideas and thoughts
+ */
+
+export function useGetNpcIdeas<
+  TData = Awaited<ReturnType<typeof getNpcIdeas>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetNpcIdeasParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getNpcIdeas>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetNpcIdeasQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get count of unseen ideas
+ */
+export const getGetPendingIdeasCountUrl = () => {
+  return `/api/npc/ideas/pending`;
+};
+
+export const getPendingIdeasCount = async (
+  options?: RequestInit,
+): Promise<PendingCount> => {
+  return customFetch<PendingCount>(getGetPendingIdeasCountUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPendingIdeasCountQueryKey = () => {
+  return [`/api/npc/ideas/pending`] as const;
+};
+
+export const getGetPendingIdeasCountQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPendingIdeasCount>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getPendingIdeasCount>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPendingIdeasCountQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPendingIdeasCount>>
+  > = ({ signal }) => getPendingIdeasCount({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPendingIdeasCount>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPendingIdeasCountQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPendingIdeasCount>>
+>;
+export type GetPendingIdeasCountQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get count of unseen ideas
+ */
+
+export function useGetPendingIdeasCount<
+  TData = Awaited<ReturnType<typeof getPendingIdeasCount>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getPendingIdeasCount>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPendingIdeasCountQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Mark an idea as seen
+ */
+export const getMarkIdeaSeenUrl = (id: number) => {
+  return `/api/npc/ideas/${id}/seen`;
+};
+
+export const markIdeaSeen = async (
+  id: number,
+  options?: RequestInit,
+): Promise<HealthStatus> => {
+  return customFetch<HealthStatus>(getMarkIdeaSeenUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getMarkIdeaSeenMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markIdeaSeen>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markIdeaSeen>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["markIdeaSeen"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markIdeaSeen>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return markIdeaSeen(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarkIdeaSeenMutationResult = NonNullable<
+  Awaited<ReturnType<typeof markIdeaSeen>>
+>;
+
+export type MarkIdeaSeenMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Mark an idea as seen
+ */
+export const useMarkIdeaSeen = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markIdeaSeen>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof markIdeaSeen>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getMarkIdeaSeenMutationOptions(options));
+};
+
+/**
+ * @summary Dismiss an idea
+ */
+export const getDismissIdeaUrl = (id: number) => {
+  return `/api/npc/ideas/${id}/dismiss`;
+};
+
+export const dismissIdea = async (
+  id: number,
+  options?: RequestInit,
+): Promise<HealthStatus> => {
+  return customFetch<HealthStatus>(getDismissIdeaUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getDismissIdeaMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof dismissIdea>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof dismissIdea>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["dismissIdea"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof dismissIdea>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return dismissIdea(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DismissIdeaMutationResult = NonNullable<
+  Awaited<ReturnType<typeof dismissIdea>>
+>;
+
+export type DismissIdeaMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Dismiss an idea
+ */
+export const useDismissIdea = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof dismissIdea>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof dismissIdea>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDismissIdeaMutationOptions(options));
+};
+
+/**
+ * @summary Ask Ninna to brainstorm on a topic
+ */
+export const getTriggerBrainstormUrl = () => {
+  return `/api/npc/brainstorm`;
+};
+
+export const triggerBrainstorm = async (
+  brainstormRequest: BrainstormRequest,
+  options?: RequestInit,
+): Promise<BrainstormResponse> => {
+  return customFetch<BrainstormResponse>(getTriggerBrainstormUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(brainstormRequest),
+  });
+};
+
+export const getTriggerBrainstormMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof triggerBrainstorm>>,
+    TError,
+    { data: BodyType<BrainstormRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof triggerBrainstorm>>,
+  TError,
+  { data: BodyType<BrainstormRequest> },
+  TContext
+> => {
+  const mutationKey = ["triggerBrainstorm"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof triggerBrainstorm>>,
+    { data: BodyType<BrainstormRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return triggerBrainstorm(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type TriggerBrainstormMutationResult = NonNullable<
+  Awaited<ReturnType<typeof triggerBrainstorm>>
+>;
+export type TriggerBrainstormMutationBody = BodyType<BrainstormRequest>;
+export type TriggerBrainstormMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Ask Ninna to brainstorm on a topic
+ */
+export const useTriggerBrainstorm = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof triggerBrainstorm>>,
+    TError,
+    { data: BodyType<BrainstormRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof triggerBrainstorm>>,
+  TError,
+  { data: BodyType<BrainstormRequest> },
+  TContext
+> => {
+  return useMutation(getTriggerBrainstormMutationOptions(options));
+};
+
+/**
+ * @summary Receive webhook from external project
+ */
+export const getSendWebhookUrl = () => {
+  return `/api/connector/webhook`;
+};
+
+export const sendWebhook = async (
+  webhookPayload: WebhookPayload,
+  options?: RequestInit,
+): Promise<HealthStatus> => {
+  return customFetch<HealthStatus>(getSendWebhookUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(webhookPayload),
+  });
+};
+
+export const getSendWebhookMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendWebhook>>,
+    TError,
+    { data: BodyType<WebhookPayload> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sendWebhook>>,
+  TError,
+  { data: BodyType<WebhookPayload> },
+  TContext
+> => {
+  const mutationKey = ["sendWebhook"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sendWebhook>>,
+    { data: BodyType<WebhookPayload> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return sendWebhook(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SendWebhookMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sendWebhook>>
+>;
+export type SendWebhookMutationBody = BodyType<WebhookPayload>;
+export type SendWebhookMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Receive webhook from external project
+ */
+export const useSendWebhook = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendWebhook>>,
+    TError,
+    { data: BodyType<WebhookPayload> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof sendWebhook>>,
+  TError,
+  { data: BodyType<WebhookPayload> },
+  TContext
+> => {
+  return useMutation(getSendWebhookMutationOptions(options));
+};
+
+/**
+ * @summary Get external events received
+ */
+export const getGetExternalEventsUrl = (params?: GetExternalEventsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/connector/events?${stringifiedParams}`
+    : `/api/connector/events`;
+};
+
+export const getExternalEvents = async (
+  params?: GetExternalEventsParams,
+  options?: RequestInit,
+): Promise<ExternalEvent[]> => {
+  return customFetch<ExternalEvent[]>(getGetExternalEventsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetExternalEventsQueryKey = (
+  params?: GetExternalEventsParams,
+) => {
+  return [`/api/connector/events`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetExternalEventsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getExternalEvents>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetExternalEventsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getExternalEvents>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetExternalEventsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getExternalEvents>>
+  > = ({ signal }) => getExternalEvents(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getExternalEvents>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetExternalEventsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getExternalEvents>>
+>;
+export type GetExternalEventsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get external events received
+ */
+
+export function useGetExternalEvents<
+  TData = Awaited<ReturnType<typeof getExternalEvents>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetExternalEventsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getExternalEvents>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetExternalEventsQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

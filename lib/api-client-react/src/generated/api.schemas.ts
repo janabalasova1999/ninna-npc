@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Ninna NPC API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
@@ -74,6 +74,89 @@ export interface ChatReply {
   npcMessage: ChatMessage;
   npcState: NpcState;
 }
+
+export type IdeaCategory = (typeof IdeaCategory)[keyof typeof IdeaCategory];
+
+export const IdeaCategory = {
+  thought: "thought",
+  idea: "idea",
+  question: "question",
+  brainstorm: "brainstorm",
+  reminder: "reminder",
+  reaction: "reaction",
+} as const;
+
+export interface Idea {
+  id: number;
+  content: string;
+  category: IdeaCategory;
+  /**
+   * @minimum 1
+   * @maximum 10
+   */
+  priority: number;
+  seen: boolean;
+  dismissed: boolean;
+  createdAt: string;
+}
+
+export interface PendingCount {
+  count: number;
+}
+
+export interface BrainstormRequest {
+  /** @minLength 1 */
+  topic: string;
+}
+
+export type BrainstormResponseIdeasItem = {
+  content: string;
+  priority: number;
+};
+
+export interface BrainstormResponse {
+  ideas: BrainstormResponseIdeasItem[];
+}
+
+export type WebhookPayloadPayload = { [key: string]: unknown };
+
+export interface WebhookPayload {
+  /** @minLength 1 */
+  source: string;
+  /** @minLength 1 */
+  eventType: string;
+  payload?: WebhookPayloadPayload;
+}
+
+export type ExternalEventPayload = { [key: string]: unknown };
+
+export interface ExternalEvent {
+  id: number;
+  source: string;
+  eventType: string;
+  payload: ExternalEventPayload;
+  processed: boolean;
+  /** @nullable */
+  ninnaReaction: string | null;
+  createdAt: string;
+}
+
+export type GetNpcIdeasParams = {
+  unseen?: GetNpcIdeasUnseen;
+  limit?: number;
+};
+
+export type GetNpcIdeasUnseen =
+  (typeof GetNpcIdeasUnseen)[keyof typeof GetNpcIdeasUnseen];
+
+export const GetNpcIdeasUnseen = {
+  true: "true",
+  false: "false",
+} as const;
+
+export type GetExternalEventsParams = {
+  limit?: number;
+};
 
 export type GetChatMessagesParams = {
   limit?: number;

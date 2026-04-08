@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Ninna NPC API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from "zod";
 
@@ -56,6 +56,119 @@ export const GetNpcMemoriesResponseItem = zod.object({
   createdAt: zod.coerce.date(),
 });
 export const GetNpcMemoriesResponse = zod.array(GetNpcMemoriesResponseItem);
+
+/**
+ * @summary Get Ninna's proactive ideas and thoughts
+ */
+export const getNpcIdeasQueryUnseenDefault = `false`;
+export const getNpcIdeasQueryLimitDefault = 20;
+
+export const GetNpcIdeasQueryParams = zod.object({
+  unseen: zod.enum(["true", "false"]).default(getNpcIdeasQueryUnseenDefault),
+  limit: zod.coerce.number().default(getNpcIdeasQueryLimitDefault),
+});
+
+export const getNpcIdeasResponsePriorityMax = 10;
+
+export const GetNpcIdeasResponseItem = zod.object({
+  id: zod.number(),
+  content: zod.string(),
+  category: zod.enum([
+    "thought",
+    "idea",
+    "question",
+    "brainstorm",
+    "reminder",
+    "reaction",
+  ]),
+  priority: zod.number().min(1).max(getNpcIdeasResponsePriorityMax),
+  seen: zod.boolean(),
+  dismissed: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const GetNpcIdeasResponse = zod.array(GetNpcIdeasResponseItem);
+
+/**
+ * @summary Get count of unseen ideas
+ */
+export const GetPendingIdeasCountResponse = zod.object({
+  count: zod.number(),
+});
+
+/**
+ * @summary Mark an idea as seen
+ */
+export const MarkIdeaSeenParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const MarkIdeaSeenResponse = zod.object({
+  status: zod.string(),
+});
+
+/**
+ * @summary Dismiss an idea
+ */
+export const DismissIdeaParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DismissIdeaResponse = zod.object({
+  status: zod.string(),
+});
+
+/**
+ * @summary Ask Ninna to brainstorm on a topic
+ */
+
+export const TriggerBrainstormBody = zod.object({
+  topic: zod.string().min(1),
+});
+
+export const TriggerBrainstormResponse = zod.object({
+  ideas: zod.array(
+    zod.object({
+      content: zod.string(),
+      priority: zod.number(),
+    }),
+  ),
+});
+
+/**
+ * @summary Receive webhook from external project
+ */
+
+export const SendWebhookBody = zod.object({
+  source: zod.string().min(1),
+  eventType: zod.string().min(1),
+  payload: zod.object({}).passthrough().optional(),
+});
+
+export const SendWebhookResponse = zod.object({
+  status: zod.string(),
+});
+
+/**
+ * @summary Get external events received
+ */
+export const getExternalEventsQueryLimitDefault = 20;
+
+export const GetExternalEventsQueryParams = zod.object({
+  limit: zod.coerce.number().default(getExternalEventsQueryLimitDefault),
+});
+
+export const GetExternalEventsResponseItem = zod.object({
+  id: zod.number(),
+  source: zod.string(),
+  eventType: zod.string(),
+  payload: zod.object({}).passthrough(),
+  processed: zod.boolean(),
+  ninnaReaction: zod.string().nullable(),
+  createdAt: zod.coerce.date(),
+});
+export const GetExternalEventsResponse = zod.array(
+  GetExternalEventsResponseItem,
+);
 
 /**
  * @summary Get chat history

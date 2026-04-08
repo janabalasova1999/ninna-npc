@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: Ninna NPC API
 servers:
   - url: /api
@@ -13,6 +13,10 @@ tags:
     description: NPC state and personality
   - name: chat
     description: Chat with Ninna
+  - name: proactive
+    description: Proactive ideas and brainstorming
+  - name: connector
+    description: External project connector
 paths:
   /healthz:
     get:
@@ -54,6 +58,143 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Memory"
+
+  /npc/ideas:
+    get:
+      operationId: getNpcIdeas
+      tags: [proactive]
+      summary: Get Ninna's proactive ideas and thoughts
+      parameters:
+        - name: unseen
+          in: query
+          schema:
+            type: string
+            enum: ["true", "false"]
+            default: "false"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of ideas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Idea"
+
+  /npc/ideas/pending:
+    get:
+      operationId: getPendingIdeasCount
+      tags: [proactive]
+      summary: Get count of unseen ideas
+      responses:
+        "200":
+          description: Pending count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PendingCount"
+
+  /npc/ideas/{id}/seen:
+    post:
+      operationId: markIdeaSeen
+      tags: [proactive]
+      summary: Mark an idea as seen
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /npc/ideas/{id}/dismiss:
+    post:
+      operationId: dismissIdea
+      tags: [proactive]
+      summary: Dismiss an idea
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dismissed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /npc/brainstorm:
+    post:
+      operationId: triggerBrainstorm
+      tags: [proactive]
+      summary: Ask Ninna to brainstorm on a topic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrainstormRequest"
+      responses:
+        "200":
+          description: Brainstorm results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrainstormResponse"
+
+  /connector/webhook:
+    post:
+      operationId: sendWebhook
+      tags: [connector]
+      summary: Receive webhook from external project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookPayload"
+      responses:
+        "200":
+          description: Received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /connector/events:
+    get:
+      operationId: getExternalEvents
+      tags: [connector]
+      summary: Get external events received
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExternalEvent"
 
   /chat/messages:
     get:
@@ -204,3 +345,110 @@ components:
         - userMessage
         - npcMessage
         - npcState
+
+    Idea:
+      type: object
+      properties:
+        id:
+          type: integer
+        content:
+          type: string
+        category:
+          type: string
+          enum: [thought, idea, question, brainstorm, reminder, reaction]
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 10
+        seen:
+          type: boolean
+        dismissed:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - content
+        - category
+        - priority
+        - seen
+        - dismissed
+        - createdAt
+
+    PendingCount:
+      type: object
+      properties:
+        count:
+          type: integer
+      required:
+        - count
+
+    BrainstormRequest:
+      type: object
+      properties:
+        topic:
+          type: string
+          minLength: 1
+      required:
+        - topic
+
+    BrainstormResponse:
+      type: object
+      properties:
+        ideas:
+          type: array
+          items:
+            type: object
+            properties:
+              content:
+                type: string
+              priority:
+                type: integer
+            required:
+              - content
+              - priority
+      required:
+        - ideas
+
+    WebhookPayload:
+      type: object
+      properties:
+        source:
+          type: string
+          minLength: 1
+        eventType:
+          type: string
+          minLength: 1
+        payload:
+          type: object
+      required:
+        - source
+        - eventType
+
+    ExternalEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        source:
+          type: string
+        eventType:
+          type: string
+        payload:
+          type: object
+        processed:
+          type: boolean
+        ninnaReaction:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - source
+        - eventType
+        - payload
+        - processed
+        - ninnaReaction
+        - createdAt
