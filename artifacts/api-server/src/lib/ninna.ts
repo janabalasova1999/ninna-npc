@@ -147,13 +147,13 @@ export async function processInteraction(userAction: string) {
 
 function computeMoodShift(currentMood: Mood, action: string): Mood {
   const lowerAction = action.toLowerCase();
-  if (lowerAction.includes("obejmout") || lowerAction.includes("pohladit")) {
+  if (lowerAction.includes("obejmout") || lowerAction.includes("objetí") || lowerAction.includes("pohladit")) {
     return currentMood === "sad" ? "happy" : "excited";
   }
-  if (lowerAction.includes("darovat")) return "happy";
-  if (lowerAction.includes("pohrát")) return "playful";
-  if (lowerAction.includes("nechat odpočívat")) return "thoughtful";
-  if (lowerAction.includes("promluvit")) {
+  if (lowerAction.includes("darovat") || lowerAction.includes("dárek")) return "happy";
+  if (lowerAction.includes("pohrát") || lowerAction.includes("hrát")) return "playful";
+  if (lowerAction.includes("odpočívat") || lowerAction.includes("odpočinek")) return "thoughtful";
+  if (lowerAction.includes("promluvit") || lowerAction.includes("mluvit")) {
     const options: Mood[] = ["happy", "curious", "playful", "thoughtful"];
     return options[Math.floor(Math.random() * options.length)];
   }
@@ -162,19 +162,22 @@ function computeMoodShift(currentMood: Mood, action: string): Mood {
 
 function computeEnergyDelta(action: string): number {
   const lower = action.toLowerCase();
-  if (lower.includes("nechat odpočívat")) return 15;
-  if (lower.includes("pohrát")) return -10;
-  if (lower.includes("promluvit")) return -5;
-  return 2;
+  if (lower.includes("odpočívat") || lower.includes("odpočinek")) return 15;
+  if (lower.includes("pohrát") || lower.includes("hrát")) return -10;
+  if (lower.includes("promluvit") || lower.includes("mluvit")) return -5;
+  if (lower.includes("obejmout") || lower.includes("objetí")) return 3;
+  if (lower.includes("pohladit")) return 2;
+  if (lower.includes("darovat") || lower.includes("dárek")) return 1;
+  return 0;
 }
 
 function computeRelationshipDelta(action: string): number {
   const lower = action.toLowerCase();
-  if (lower.includes("obejmout") || lower.includes("pohladit")) return 4;
-  if (lower.includes("darovat")) return 3;
-  if (lower.includes("pohrát")) return 2;
-  if (lower.includes("promluvit")) return 1;
-  if (lower.includes("nechat odpočívat")) return 1;
+  if (lower.includes("obejmout") || lower.includes("objetí") || lower.includes("pohladit")) return 4;
+  if (lower.includes("darovat") || lower.includes("dárek")) return 3;
+  if (lower.includes("pohrát") || lower.includes("hrát")) return 2;
+  if (lower.includes("promluvit") || lower.includes("mluvit")) return 1;
+  if (lower.includes("odpočívat") || lower.includes("odpočinek")) return 1;
   return 1;
 }
 

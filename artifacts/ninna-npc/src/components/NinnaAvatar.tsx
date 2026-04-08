@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import ninnaPng from "@assets/IMG_6566_1775592473992.jpeg";
 
 type Mood = "happy" | "playful" | "sad" | "thoughtful" | "excited" | "curious";
@@ -27,12 +27,10 @@ const MOOD_ANIMATION: Record<Mood, string> = {
 };
 
 export default function NinnaAvatar({ mood, isReacting }: NinnaAvatarProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [imgSrc, setImgSrc] = useState<string | null>(null);
   const [reactKey, setReactKey] = useState(0);
   const color = MOOD_COLOR[mood];
 
-  // Remove white background from the image using Canvas
   useEffect(() => {
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -45,16 +43,13 @@ export default function NinnaAvatar({ mood, isReacting }: NinnaAvatarProps) {
       ctx.drawImage(img, 0, 0);
       const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const d = data.data;
-      // Replace light/white pixels with transparent
       for (let i = 0; i < d.length; i += 4) {
         const r = d[i], g = d[i + 1], b = d[i + 2];
         const brightness = (r + g + b) / 3;
         const isSaturated = Math.max(r, g, b) - Math.min(r, g, b) > 25;
-        // White/very light gray (not saturated) → transparent
         if (brightness > 210 && !isSaturated) {
           d[i + 3] = 0;
         } else if (brightness > 180 && !isSaturated) {
-          // Semi-transparent for edge pixels
           d[i + 3] = Math.round(((255 - brightness) / 75) * 255);
         }
       }
@@ -107,13 +102,11 @@ export default function NinnaAvatar({ mood, isReacting }: NinnaAvatarProps) {
       `}</style>
 
       <div className="relative w-full h-full flex items-center justify-center">
-        {/* Ambient glow behind */}
         <div
-          className="absolute w-72 h-72 rounded-full blur-3xl transition-all duration-1000"
+          className="absolute w-48 h-48 md:w-72 md:h-72 rounded-full blur-3xl transition-all duration-1000"
           style={{ background: color, opacity: 0.18 }}
         />
 
-        {/* Animated wrapper */}
         <div
           key={reactKey}
           className={isReacting ? "ninna-react-anim" : ""}
@@ -133,26 +126,10 @@ export default function NinnaAvatar({ mood, isReacting }: NinnaAvatarProps) {
               src={imgSrc}
               alt="Ninna"
               data-testid="img-ninna-avatar"
-              style={{
-                height: "400px",
-                width: "auto",
-                objectFit: "contain",
-                userSelect: "none",
-                pointerEvents: "none",
-                display: "block",
-              }}
+              className="h-[280px] sm:h-[340px] md:h-[400px] w-auto object-contain select-none pointer-events-none block"
             />
           ) : (
-            // Loading placeholder
-            <div
-              style={{
-                height: "400px",
-                width: "200px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
+            <div className="h-[280px] sm:h-[340px] md:h-[400px] w-[200px] flex items-center justify-center">
               <div
                 className="rounded-full animate-pulse"
                 style={{ width: 80, height: 80, background: color, opacity: 0.4 }}
@@ -161,12 +138,11 @@ export default function NinnaAvatar({ mood, isReacting }: NinnaAvatarProps) {
           )}
         </div>
 
-        {/* Ground glow */}
         <div
           className="absolute bottom-2 left-1/2 -translate-x-1/2 transition-all duration-1000"
           style={{
-            width: "140px",
-            height: "22px",
+            width: "120px",
+            height: "18px",
             borderRadius: "50%",
             background: color,
             filter: "blur(18px)",
